@@ -1,14 +1,23 @@
-import type { Finding, SessionResult, SessionStore } from '../contracts';
+/// <reference types="vite/client" />
+import type { Finding, SessionStore } from '../contracts';
+import { createClient } from './api';
+import { createSessionStore } from './sessionStore';
 
-// STUB: keeps records in memory only. Member 3 replaces this with IndexedDB.
-const items: SessionResult[] = [];
+const client = createClient(import.meta.env.VITE_API_URL as string | undefined);
+const local = createSessionStore();
+
 export const sessionStore: SessionStore = {
-  async save(r) { items.unshift(r); },
-  async list(moduleId) { return items.filter((s) => !moduleId || s.moduleId === moduleId); },
-  async get(id) { return items.find((s) => s.id === id); },
-  async remove(id) { const i = items.findIndex((s) => s.id === id); if (i >= 0) items.splice(i, 1); },
-  async baseline() { return null; },
-  async exposure() { return {}; },
+  ...local,
+  async save(result) {
+    await local.save(result);
+    void client.uploadSession(result); // not awaited: saving never waits for the network
+  },
 };
-export async function rewordFindings(f: Finding[]): Promise<Finding[]> { return f; }
-export async function speak(_text: string): Promise<void> {}
+
+export function rewordFindings(f: Finding[]): Promise<Finding[]> {
+  return client.rewordFindings(f);
+}
+
+export function speak(text: string): Promise<void> {
+  return client.speak(text);
+}
