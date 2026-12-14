@@ -1,20 +1,73 @@
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { modules } from '../modules';
-import Screen from './Screen';
+import Figure from './Figure';
+import { tone } from './theme';
+
+let remembered = 0;
 
 export default function Home() {
+  const all = Object.values(modules);
+  const [index, setIndex] = useState(Math.min(remembered, all.length - 1));
+  const rail = useRef<HTMLDivElement>(null);
+  const swipe = useRef<number | null>(null);
+  const module = all[index];
+  const [stage, glow] = tone(module.id);
+  const name = module.name;
+  const preview = module.description.includes('(Preview)');
+  const description = module.description.replace('(Preview)', '').replace(/ ?Not a medical tool\./, '');
+
+  const go = (next: number) => setIndex((next + all.length) % all.length);
+  useEffect(() => {
+    remembered = index;
+    const el = rail.current?.children[index] as HTMLElement | undefined;
+    if (el && rail.current) rail.current.scrollTo({ left: el.offsetLeft - rail.current.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' });
+  }, [index]);
+
+  function release(e: PointerEvent) {
+    if (swipe.current === null) return;
+    const moved = e.clientX - swipe.current;
+    swipe.current = null;
+    if (Math.abs(moved) > 40) go(index + (moved < 0 ? 1 : -1));
+  }
+
+  // The longest word decides how large the backdrop lettering can be.
+  const words = name.replace(/([a-z])([A-Z][a-z])/g, '$1 $2').split(/[ -]/);
+  const scale = Math.min(21, 96 / Math.max(...words.map((w) => w.length)));
+
   return (
-    <Screen title="Kinetix">
-      <ul className="grid grid-cols-2 gap-3">
-        {Object.values(modules).map((m) => (
-          <li key={m.id}>
-            <Link to={`/monitor/${m.id}`} className="block h-full rounded-xl bg-slate-800 p-4 active:bg-slate-700">
-              <p className="font-semibold">{m.name}</p>
-              <p className="text-xs text-slate-400">{m.description}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Screen>
+    <main className="kx flex h-dvh flex-col overflow-hidden text-white" style={{ backgroundColor: stage }}>
+      <div className="mx-auto flex h-full w-full max-w-[480px] flex-col pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+        <header className="z-10 flex items-center justify-between px-5 pt-4">
+          <p className="kx-wide text-lg">Kinetix</p>
+          <Link to="/history" className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold">History</Link>
+        </header>
+
+        <section className="relative min-h-0 flex-1 touch-pan-y select-none" onPointerDown={(e) => { swipe.current = e.clientX; }} onPointerUp={release}>
+          <div aria-hidden className="kx-wide pointer-events-none absolute inset-x-0 top-[6%] px-3 text-center uppercase opacity-[0.17]" style={{ fontSize: `min(${scale}vw, ${scale * 4.8}px)` }}>
+            {words.map((w) => <div key={w}>{w}</div>)}
+          </div>
+          <Figure id={module.id} glow={glow} className="absolute inset-0 h-full w-full" />
+          <button aria-label="Previous movement" onClick={() => go(index - 1)} className="absolute bottom-2 left-4 h-11 w-11 rounded-full bg-white/10 text-xl">‹</button>
+          <button aria-label="Next movement" onClick={() => go(index + 1)} className="absolute bottom-2 right-4 h-11 w-11 rounded-full bg-white/10 text-xl">›</button>
+        </section>
+
+        <section className="px-5" aria-live="polite">
+          <h1 className="kx-wide text-3xl">{name}</h1>
+          <p className="mt-2 line-clamp-2 min-h-10 text-sm text-white/80">{preview && <b style={{ color: glow }}>Preview. </b>}{description}</p>
+          <Link to={`/monitor/${module.id}`} className="kx-wide mt-3 block rounded-full bg-white py-4 text-center text-lg" style={{ color: stage }}>Start moving</Link>
+        </section>
+
+        <div ref={rail} className="kx-rail relative mt-3 flex shrink-0 gap-2 overflow-x-auto px-5 pb-1">
+          {all.map((m, i) => (
+            <button key={m.id} onClick={() => setIndex(i)} aria-pressed={i === index}
+              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${i === index ? 'bg-white/20' : 'text-white/60'}`}>
+              <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: tone(m.id)[1] }} />{m.name}
+            </button>
+          ))}
+        </div>
+        <p className="shrink-0 pb-2 pt-1 text-center text-[11px] text-white/50">Movement feedback only. Not a medical diagnosis.</p>
+      </div>
+    </main>
   );
 }
