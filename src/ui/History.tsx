@@ -29,7 +29,7 @@ export default function History() {
       <div>
       <select value={filter} onChange={(e) => setFilter(e.target.value as ModuleId | '')} className="w-full rounded-xl bg-black/40 p-3">
         <option value="">All modules</option>
-        {Object.values(modules).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+        {Object.values(modules).map((m) => <option key={m.id} value={m.id}>{moduleName(m.id)}</option>)}
       </select>
 
       {!!sessions?.length && (
