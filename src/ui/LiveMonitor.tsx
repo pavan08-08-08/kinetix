@@ -140,8 +140,10 @@ export default function LiveMonitor() {
   const mirror = !file && facing === 'user';
   return (
     <Screen title={module.name} module={module.id} back>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <div className="min-w-0">
       <div className={`relative overflow-hidden rounded-xl bg-black ${mirror ? '-scale-x-100' : ''}`}>
-        <video ref={videoRef} playsInline muted className="block max-h-[60dvh] min-h-48 w-full object-contain"
+        <video ref={videoRef} playsInline muted className="block max-h-[60dvh] min-h-48 lg:max-h-[68dvh] lg:min-h-[26rem] w-full object-contain"
                onEnded={() => { void stop(); }} />
         <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
         {countdown > 0 && (
@@ -156,6 +158,8 @@ export default function LiveMonitor() {
 
       {error && <p role="alert" className="mt-3 rounded-lg bg-rose-900 p-3 text-sm">{error}</p>}
 
+      </div>
+      <div className="min-w-0">
       {running ? (
         <>
           <p className={`mt-3 rounded-full py-2 text-center text-sm font-semibold ${state?.activeFindings.length ? 'bg-amber-900 text-amber-100' : state?.ready ? 'bg-emerald-900 text-emerald-100' : 'bg-black/25 text-white/80'}`}>
@@ -195,6 +199,8 @@ export default function LiveMonitor() {
           </div>
         </>
       )}
+      </div>
+      </div>
     </Screen>
   );
 }

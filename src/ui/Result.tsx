@@ -50,13 +50,17 @@ export default function Result() {
   const compared = Object.entries(session.summary).filter(([k]) => baseline?.[k] !== undefined);
   return (
     <Screen title={`${moduleName(session.moduleId)} result`} module={session.moduleId} back>
-      <Figure id={session.moduleId} glow={tone(session.moduleId)[1]} flagged={findings.flatMap((f) => f.joints)} className="h-56 w-full" />
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div>
+      <Figure id={session.moduleId} glow={tone(session.moduleId)[1]} flagged={findings.flatMap((f) => f.joints)} className="h-56 w-full lg:h-[26rem]" />
       {findings.length > 0 && <p className="mb-3 text-center text-sm text-white/80">Red joints show where to adjust.</p>}
       <div className="grid grid-cols-3 gap-2">
         <Stat value={session.repCount} label="Reps" />
         <Stat value={`${Math.round(session.durationSec)}s`} label="Duration" />
         <Stat value={findings.length} label="Deviations" />
       </div>
+      </div>
+      <div>
       {findings.length === 0 && <p className="mt-3 rounded-xl bg-black/25 p-4 text-white">No movement deviations were recorded.</p>}
       {findings.map((f) => (
         <article key={f.id} className={`mt-3 rounded-xl border-l-4 bg-black/25 p-4 text-sm ${STYLE[f.severity]}`}>
@@ -86,6 +90,8 @@ export default function Result() {
       <div className="mt-3 flex gap-3 text-sm">
         {!Capacitor.isNativePlatform() && <button onClick={() => exportJson(session)} className="flex-1 rounded-xl bg-black/25 py-3">Export JSON</button>}
         <button onClick={async () => { if (confirm('Delete this session?')) { await sessionStore.remove(session.id); navigate('/history', { replace: true }); } }} className="flex-1 rounded-xl bg-rose-900 py-3">Delete</button>
+      </div>
+      </div>
       </div>
     </Screen>
   );

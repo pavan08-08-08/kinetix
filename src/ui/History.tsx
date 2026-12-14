@@ -25,6 +25,8 @@ export default function History() {
   const trend = [...(sessions ?? [])].reverse().slice(-10);
   return (
     <Screen title="History">
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div>
       <select value={filter} onChange={(e) => setFilter(e.target.value as ModuleId | '')} className="w-full rounded-xl bg-black/40 p-3">
         <option value="">All modules</option>
         {Object.values(modules).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
@@ -50,6 +52,8 @@ export default function History() {
         </div>
       )}
 
+      </div>
+      <div>
       {sessions?.length === 0 && <p className="mt-6 text-center text-white/65">No saved sessions yet.</p>}
       <ul className="mt-3 space-y-2">
         {sessions?.map((s) => (
@@ -64,6 +68,8 @@ export default function History() {
           </li>
         ))}
       </ul>
+      </div>
+      </div>
     </Screen>
   );
 }

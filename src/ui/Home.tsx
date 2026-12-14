@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { modules } from '../modules';
 import Figure from './Figure';
+import { CameraMap, MotionDial, Story, useSessions, WeekDots } from './Panels';
 import { tone } from './theme';
 
 let remembered = 0;
@@ -12,6 +13,7 @@ export default function Home() {
   const rail = useRef<HTMLDivElement>(null);
   const swipe = useRef<number | null>(null);
   const module = all[index];
+  const sessions = useSessions(module.id);
   const [stage, glow] = tone(module.id);
   const name = module.name;
   const preview = module.description.includes('(Preview)');
@@ -36,8 +38,12 @@ export default function Home() {
   const scale = Math.min(21, 96 / Math.max(...words.map((w) => w.length)));
 
   return (
-    <main className="kx flex h-dvh flex-col overflow-hidden text-white" style={{ backgroundColor: stage }}>
-      <div className="mx-auto flex h-full w-full max-w-[480px] flex-col pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+    <main className="kx min-h-dvh text-white" style={{ backgroundColor: stage }}>
+      <div className="mx-auto grid h-dvh w-full overflow-hidden max-w-[1400px] grid-cols-1 grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-8 lg:px-8">
+      <aside className="hidden flex-col items-center justify-center lg:flex">
+        <CameraMap view={module.cameraView} glow={glow} />
+      </aside>
+      <div className="mx-auto flex h-full min-h-0 w-full max-w-[480px] flex-col pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
         <header className="z-10 flex items-center justify-between px-5 pt-4">
           <p className="kx-wide text-lg">Kinetix</p>
           <Link to="/history" className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold">History</Link>
@@ -66,8 +72,14 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <p className="shrink-0 pb-2 pt-1 text-center text-[11px] text-white/50">Movement feedback only. Not a medical diagnosis.</p>
+        <button onClick={() => document.getElementById('details')?.scrollIntoView({ behavior: 'smooth' })} className="shrink-0 pb-2 pt-1 text-center text-xs font-semibold text-white/70">Scroll for details ⌄</button>
       </div>
+      <aside className="hidden flex-col items-center justify-center gap-10 lg:flex">
+        <MotionDial id={module.id} glow={glow} />
+        <WeekDots sessions={sessions} glow={glow} />
+      </aside>
+      </div>
+      <Story module={module} stage={stage} glow={glow} />
     </main>
   );
 }

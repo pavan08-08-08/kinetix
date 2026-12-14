@@ -35,7 +35,13 @@ export default function Figure({ id, glow, flagged, className }: Props) {
     window.addEventListener('pointerdown', touch);
     window.addEventListener('pointerup', leave);
 
+    // Don't spend battery on a figure that is scrolled out of view.
+    let onScreen = true;
+    const seen = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; });
+    seen.observe(canvas);
+
     const draw = (now: number) => {
+      if (!onScreen) { last = now; frame = requestAnimationFrame(draw); return; }
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       const { id: current, glow: color, flagged: bad } = props.current;
@@ -110,6 +116,11 @@ export default function Figure({ id, glow, flagged, className }: Props) {
       // Joints
       const flaggedJoints = new Set((bad ?? []).map((i) => JOINT[i]).filter((v) => v !== undefined));
       ctx.globalCompositeOperation = 'lighter';
+      if (flaggedJoints.has(0)) {
+        const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, size * 0.11);
+        g.addColorStop(0, '#ff2d55'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, size * 0.11, 0, 7); ctx.fill();
+      }
       for (let i = 1; i < at.length; i++) {
         const [x, y] = bend(at[i][0], at[i][1], i + 50);
         const hot = flaggedJoints.has(i);
@@ -130,6 +141,7 @@ export default function Figure({ id, glow, flagged, className }: Props) {
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
+      seen.disconnect();
       window.removeEventListener('pointermove', touch);
       window.removeEventListener('pointerdown', touch);
       window.removeEventListener('pointerup', leave);

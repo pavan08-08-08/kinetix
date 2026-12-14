@@ -8,7 +8,7 @@ export default function Screen({ title, back, module, children }: { title: strin
   const navigate = useNavigate();
   return (
     <main className="kx min-h-dvh text-white" style={{ backgroundColor: tone(module)[0] }}>
-      <div className="mx-auto max-w-[480px] px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]">
+      <div className="mx-auto max-w-[480px] lg:max-w-6xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))]">
         <header className="mb-4 flex items-center gap-3">
           {back && <button aria-label="Back" onClick={() => navigate(-1)} className="h-11 w-11 shrink-0 rounded-full bg-white/15 text-xl">‹</button>}
           <h1 className="kx-wide text-2xl">{title}</h1>
