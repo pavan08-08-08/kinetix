@@ -10,11 +10,10 @@
     npm run build
     git push -u origin m3-data
 
-## Waiting on the team (checked 14 December, about 22:25)
-- No branch on GitHub has `'kinetix'` and the new exercises in `src/contracts/index.ts` or `src/modules/index.ts`.
-  The merged app does not build until both files are updated (Member 2 and Member 1).
+## Team status (checked 14 December, about 22:45)
+- `main` has all ten modules and the `kinetix` rename.
 - Member 4: KinetiX squat module done (knees-in check off, see ml/report.md)
-- Merge order: m1-engine, m4-gym, m3-data, m2-ui. They merge without conflicts.
+- Still to do: test on a phone, record the backup demo video.
 
 ## Test in the browser console (npm run dev)
     (await import('/src/data/sessionStore.test.ts')).runStoreTests()
