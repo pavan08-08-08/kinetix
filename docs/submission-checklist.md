@@ -10,10 +10,11 @@
     npm run build
     git push -u origin m3-data
 
-## Waiting on the team (checked 14 December, about 19:10)
-- Member 1: the engine and modules on main are still stubs; m1-engine adds only the model files
-- Member 2: no screen calls `rewordFindings()` or `speak()` yet
-- Member 4: GymGuard on main is still a stub
+## Waiting on the team (checked 14 December, about 22:25)
+- No branch on GitHub has `'kinetix'` and the new exercises in `src/contracts/index.ts` or `src/modules/index.ts`.
+  The merged app does not build until both files are updated (Member 2 and Member 1).
+- Member 4: KinetiX squat module done (knees-in check off, see ml/report.md)
+- Merge order: m1-engine, m4-gym, m3-data, m2-ui. They merge without conflicts.
 
 ## Test in the browser console (npm run dev)
     (await import('/src/data/sessionStore.test.ts')).runStoreTests()

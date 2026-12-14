@@ -7,7 +7,7 @@ function check(name: string, ok: boolean): void {
 }
 
 const original: Finding = {
-  id: 'f1', moduleId: 'gymguard', checkId: 'squat_depth', rep: 1, t: 2,
+  id: 'f1', moduleId: 'kinetix', checkId: 'squat_depth', rep: 1, t: 2,
   severity: 'warning', joints: [25], title: 'Depth', what: 'what', why: 'why', fix: 'fix',
 };
 

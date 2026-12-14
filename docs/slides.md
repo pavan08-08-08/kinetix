@@ -12,7 +12,9 @@ People lifting, exercising or sitting at a desk often cannot see how they are mo
 Watches, flags potentially unsafe movement, explains it and saves a record.
 
 ## 4. Modules
-Working: TO CONFIRM. Preview: TO CONFIRM.
+Squat (KinetiX), Bicep Curl, Push-up, Shoulder Press, Lunge, BabyLift, DeskStrain, SpinSafe.
+Preview: CareLift, CrutchWise. Tested on a phone: TO CONFIRM.
+All checks are rule-based. A squat model trained with scikit-learn (50 reps, 3 people) is switched off.
 
 ## 5. How it works
 Camera, then pose detection on the phone, then per-module checks, then findings, then a record on the phone.
@@ -25,7 +27,7 @@ Record sync, plainer wording (Gemini), voice (ElevenLabs). The app does not depe
 Deployed: TO CONFIRM.
 
 ## 8. Limits
-Not a medical diagnosis tool. No injury prediction. Results depend on camera angle, lighting and a clear view.
+Not a medical diagnosis tool. No injury prediction. The squat knee check is switched off. Results depend on camera angle, lighting and a clear view.
 
 ## 9. Demo and next steps
 TO CONFIRM

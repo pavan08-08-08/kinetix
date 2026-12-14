@@ -9,14 +9,24 @@ explains it and saves a record. **It is not a medical diagnosis tool and does no
 
 ## Modules
 
+"Built" means the code is written. None of these has been confirmed on a phone yet.
+
 | Module | Camera view | Checks | Status |
 |---|---|---|---|
-| GymGuard | front, 45 degrees | knee alignment, trunk inclination, squat depth, rep consistency, rep count | TO CONFIRM |
-| BabyLift | side | trunk inclination, lifting transition, load proximity | TO CONFIRM |
-| CareLift | side, caregiver only | trunk inclination, stance, movement transition | TO CONFIRM |
-| CrutchWise | front | step timing, gait symmetry, trunk alignment | TO CONFIRM |
-| DeskStrain | side | forward head, neck inclination, shoulder alignment, static duration | TO CONFIRM |
-| SpinSafe | side | trunk inclination, repeated bending, lifting transition | TO CONFIRM |
+| KinetiX (squat) | front, 45 degrees | trunk inclination, squat depth, rep consistency, rep count | Built |
+| Bicep Curl | side | elbow drift, body swing, partial rep | Built |
+| Push-up | side | hips sagging, hips too high, shallow rep | Built |
+| Shoulder Press | front | uneven arms, side lean, wrist position, partial lockout | Built |
+| Lunge | side | trunk inclination, lunge depth | Built |
+| BabyLift | side | trunk inclination, lifting transition, load proximity | Built |
+| CareLift | side, caregiver only | trunk inclination, stance, movement transition | Preview |
+| CrutchWise | front | step timing, gait symmetry, trunk alignment | Preview |
+| DeskStrain | side | forward head, neck inclination, shoulder alignment, static duration | Built |
+| SpinSafe | side | trunk inclination, repeated bending, lifting transition | Built |
+
+All checks in the app are rule-based. A squat model was trained with scikit-learn on 50 reps from 3 people,
+but it is switched off because it did not meet the team's false alert limit (see `ml/report.md`).
+Knee alignment is switched off because good and knees-in squats measured the same at this camera angle.
 
 ## Setup (app)
 
@@ -64,7 +74,7 @@ Limits of the backend:
 
 ## Build the APK
 
-Needs Android Studio 2025.2.1 or newer with the Android SDK (it includes JDK 21).
+Needs Android Studio 2025.2.1 or newer with the Android SDK, and JDK 21 with `JAVA_HOME` pointing to it. Newer Android Studio versions bundle a newer Java that this Gradle version cannot run.
 
 ```
 npm run build

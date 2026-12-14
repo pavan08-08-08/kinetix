@@ -63,7 +63,8 @@ def db() -> sqlite3.Connection:
 
 class Session(BaseModel):
     id: str = Field(min_length=1, max_length=100)
-    moduleId: Literal["gymguard", "babylift", "carelift", "crutchwise", "deskstrain", "spinsafe"]
+    moduleId: Literal["kinetix", "babylift", "carelift", "crutchwise", "deskstrain", "spinsafe",
+                      "bicepcurl", "pushup", "shoulderpress", "lunge"]
     startedAt: str = Field(max_length=40)
     durationSec: float
     source: Literal["live", "video"]
