@@ -146,6 +146,23 @@ export function facingSign(frame: PoseFrame, side: SideIndices): number {
 
 export interface Pt { x: number; y: number }
 
+/**
+ * Side-view check. When side-on, the two shoulders overlap horizontally; when facing the camera
+ * they are far apart. Ratio = horizontal shoulder width / torso length. Approximate.
+ */
+export const SIDE_VIEW_MAX_SHOULDER_RATIO = 0.55;
+export const FACING_CAMERA_MESSAGE = 'You seem to be facing the camera. Turn side-on so the camera sees your side.';
+
+export function isSideOn(frame: PoseFrame): boolean {
+  const ls = frame.landmarks[11], rs = frame.landmarks[12], lh = frame.landmarks[23], rh = frame.landmarks[24];
+  if (!ls || !rs || !lh || !rh) return true; // cannot tell; do not block
+  const shX = ((ls.x + rs.x) / 2) * frame.width, shY = ((ls.y + rs.y) / 2) * frame.height;
+  const hipX = ((lh.x + rh.x) / 2) * frame.width, hipY = ((lh.y + rh.y) / 2) * frame.height;
+  const torso = Math.hypot(shX - hipX, shY - hipY);
+  if (!(torso > 1)) return true;
+  return (Math.abs(ls.x - rs.x) * frame.width) / torso <= SIDE_VIEW_MAX_SHOULDER_RATIO;
+}
+
 /** Landmark in pixels. */
 export function px(frame: PoseFrame, i: number): Pt {
   const lm = frame.landmarks[i];

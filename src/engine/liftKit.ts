@@ -7,7 +7,7 @@ import type { Analyzer, AnalysisResult, LiveState, ModuleId, PoseFrame, RepSumma
 import { angle, inclination, visible } from './geometry';
 import { RepCounter } from './repCounter';
 import {
-  FaultTracker, LEFT, RIGHT, RunningStat, facingSign, level, notReady, pickSide, px, round1,
+  FACING_CAMERA_MESSAGE, FaultTracker, LEFT, RIGHT, RunningStat, facingSign, isSideOn, level, notReady, pickSide, px, round1,
   type CheckSpec, type SideIndices,
 } from './moduleKit';
 
@@ -105,6 +105,11 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
         history.length = 0;
         return notReady(t, cfg.setupMessage, count, 0);
       }
+      if (!isSideOn(frame)) {
+        tracker.pause();
+        history.length = 0;
+        return notReady(t, FACING_CAMERA_MESSAGE, count, 0);
+      }
       if (!inLift) facing = facingSign(frame, side);
       const sh = px(frame, side.shoulder);
       const hip = px(frame, side.hip);
@@ -173,7 +178,7 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
         [cfg.transitionCheckId]: moving ? level(speed, th.speedWarn, th.speedHigh) : null,
       };
       if (cfg.texts.load) {
-        faults.load_proximity = trunk >= th.uprightAt && th.loadWarn !== undefined && th.loadHigh !== undefined
+        faults.load_proximity = inLift && th.loadWarn !== undefined && th.loadHigh !== undefined
           ? level(load, th.loadWarn, th.loadHigh) : null;
       }
       if (cfg.texts.stance) {
