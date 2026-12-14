@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { modules } from '../modules';
 import Figure from './Figure';
+import { HistoryIcon } from './NavIcons';
 import { CameraMap, MotionDial, Story, useSessions, WeekDots } from './Panels';
 import { tone } from './theme';
 
@@ -46,7 +47,10 @@ export default function Home() {
       <div className="mx-auto flex h-full min-h-0 w-full max-w-[480px] flex-col pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
         <header className="z-10 flex items-center justify-between px-5 pt-4">
           <p className="kx-wide text-lg">Kinetix</p>
-          <Link to="/history" className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold">History</Link>
+          <Link to="/history" className="flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1.5 pl-1.5 pr-4 shadow-lg shadow-black/20 backdrop-blur-xl transition duration-300 hover:bg-white/20 active:scale-95">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: glow, color: stage }}><HistoryIcon /></span>
+            <span className="kx-wide text-sm">History</span>
+          </Link>
         </header>
 
         <section className="relative min-h-0 flex-1 touch-pan-y select-none" onPointerDown={(e) => { swipe.current = e.clientX; }} onPointerUp={release}>
