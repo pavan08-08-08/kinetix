@@ -8,7 +8,7 @@ import app as server
 
 ITEM = {"id": "f1", "what": "Your knee moved inward.", "why": "It affects your form.", "fix": "Push your knee out."}
 SESSION = {
-    "id": "s1", "moduleId": "gymguard", "startedAt": "2026-12-14T10:00:00Z", "durationSec": 30,
+    "id": "s1", "moduleId": "kinetix", "startedAt": "2026-12-14T10:00:00Z", "durationSec": 30,
     "source": "live", "repCount": 0, "reps": [], "findings": [], "summary": {},
 }
 

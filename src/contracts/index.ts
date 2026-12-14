@@ -1,4 +1,4 @@
-export type ModuleId = 'gymguard' | 'babylift' | 'carelift' | 'crutchwise' | 'deskstrain' | 'spinsafe';
+export type ModuleId = 'kinetix' | 'babylift' | 'carelift' | 'crutchwise' | 'deskstrain' | 'spinsafe' | 'bicepcurl' | 'pushup' | 'shoulderpress' | 'lunge';
 export type CameraView = 'front45' | 'front' | 'side';
 export type Severity = 'info' | 'warning' | 'high';
 export type Metrics = Record<string, number>;
