@@ -75,6 +75,10 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
   let liftLoadMax = -Infinity;
   let liftStanceMin = Infinity;
   let bendsMax = 0;
+  /** Facing direction, locked for the duration of a lift so a lowered head cannot flip it. */
+  let facing = 1;
+  let lastLiftFlagged = false;
+  let flaggedThisLift = false;
 
   const trunkStat = new RunningStat();
   const speedStat = new RunningStat();
@@ -101,7 +105,7 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
         history.length = 0;
         return notReady(t, cfg.setupMessage, count, 0);
       }
-      const facing = facingSign(frame, side);
+      if (!inLift) facing = facingSign(frame, side);
       const sh = px(frame, side.shoulder);
       const hip = px(frame, side.hip);
       const torso = Math.hypot(sh.x - hip.x, sh.y - hip.y);
@@ -128,6 +132,7 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
         liftStart = t;
         liftTrunkMax = -Infinity; liftKneeMin = Infinity; liftSpeedMax = 0;
         liftLoadMax = -Infinity; liftStanceMin = Infinity;
+        flaggedThisLift = false;
         bendTimes.push(t);
       }
 
@@ -181,11 +186,13 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
       }
 
       const active = tracker.update(t, specs(side), faults, inLift ? count + 1 : null);
+      if (inLift && active.some((f) => f.checkId !== 'repeated_bending')) flaggedThisLift = true;
 
       // Lift completed.
       if (r.completed) {
         count = r.count;
         inLift = false;
+        lastLiftFlagged = flaggedThisLift;
         const metrics: Record<string, number> = {
           trunkInclinationMax: round1(liftTrunkMax),
           kneeAngleMin: Number.isFinite(liftKneeMin) ? round1(liftKneeMin) : 0,
@@ -213,7 +220,9 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
       let message: string;
       if (active.length) message = active[0].fix;
       else if (inLift) message = `Lift ${count + 1} in progress.`;
-      else if (count) message = `Lifts: ${count}. Looks OK.`;
+      else if (count) message = lastLiftFlagged
+        ? `Lifts: ${count}. Check the tips for the last lift.`
+        : `Lifts: ${count}. Last lift looked OK.`;
       else message = 'Ready. Lift when you like.';
 
       return {

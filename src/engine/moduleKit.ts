@@ -125,14 +125,22 @@ export function pickSide(frame: PoseFrame, keys: (keyof SideIndices)[]): SideInd
   return visible(frame, keys.map((k) => best[k])) ? best : null;
 }
 
-/** +1 if the person faces toward larger x in the image, -1 otherwise (nose vs ear). */
+/** Minimum toe-heel horizontal gap (fraction of frame width) to trust the feet for direction. */
+const MIN_FOOT_DX = 0.01;
+
+/**
+ * +1 if the person faces toward larger x in the image, -1 otherwise.
+ * Uses the feet first (toe vs heel does not change when bending), then nose vs ear.
+ */
 export function facingSign(frame: PoseFrame, side: SideIndices): number {
+  const toe = frame.landmarks[side.foot];
+  const heel = frame.landmarks[side.heel];
+  if (toe && heel && visible(frame, [side.foot, side.heel]) && Math.abs(toe.x - heel.x) >= MIN_FOOT_DX) {
+    return toe.x > heel.x ? 1 : -1;
+  }
   const nose = frame.landmarks[NOSE];
   const ear = frame.landmarks[side.ear];
   if (nose && ear && nose.x !== ear.x) return nose.x > ear.x ? 1 : -1;
-  const toe = frame.landmarks[side.foot];
-  const heel = frame.landmarks[side.heel];
-  if (toe && heel && toe.x !== heel.x) return toe.x > heel.x ? 1 : -1;
   return 1;
 }
 
