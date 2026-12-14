@@ -5,7 +5,7 @@ import type { LiveState, ModuleId, Monitor } from '../contracts';
 import { createMonitor } from '../engine';
 import { sessionStore, speak } from '../data';
 import { drawSkeleton } from './skeleton';
-import { findModule } from './labels';
+import { findModule, moduleName } from './labels';
 import Figure from './Figure';
 import { tone } from './theme';
 import Screen from './Screen';
@@ -139,7 +139,7 @@ export default function LiveMonitor() {
 
   const mirror = !file && facing === 'user';
   return (
-    <Screen title={module.name} module={module.id} back docked>
+    <Screen title={moduleName(module.id)} module={module.id} back docked>
       <div className="lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
       <div className="min-w-0">
       <div className={`relative overflow-hidden rounded-xl bg-black ${mirror ? '-scale-x-100' : ''}`}>

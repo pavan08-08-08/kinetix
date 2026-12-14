@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { modules } from '../modules';
 import Figure from './Figure';
+import { GYM, GYMGUARD, type Card } from './labels';
 import { HistoryIcon } from './NavIcons';
 import { CameraMap, MotionDial, Story, useSessions, WeekDots } from './Panels';
 import { tone } from './theme';
@@ -9,7 +10,7 @@ import { tone } from './theme';
 let remembered = 0;
 
 export default function Home() {
-  const all = Object.values(modules);
+  const all: Card[] = [GYMGUARD, ...Object.values(modules).filter((m) => !GYM.includes(m.id))];
   const [index, setIndex] = useState(Math.min(remembered, all.length - 1));
   const rail = useRef<HTMLDivElement>(null);
   const swipe = useRef<number | null>(null);
@@ -69,7 +70,7 @@ export default function Home() {
         <section className="px-5" aria-live="polite">
           <h1 className="kx-wide text-3xl">{name}</h1>
           <p className="mt-2 line-clamp-2 min-h-10 text-sm text-white/80">{preview && <b style={{ color: glow }}>Preview. </b>}{description}</p>
-          <Link to={`/monitor/${module.id}`} className="kx-wide mt-3 block rounded-full bg-white py-4 text-center text-lg" style={{ color: stage }}>Start moving</Link>
+          <Link to={module.id === 'gymguard' ? '/gym' : `/monitor/${module.id}`} className="kx-wide mt-3 block rounded-full bg-white py-4 text-center text-lg" style={{ color: stage }}>{module.id === 'gymguard' ? 'Choose exercise' : 'Start moving'}</Link>
         </section>
 
         <div ref={rail} className="kx-rail relative mt-3 flex shrink-0 gap-2 overflow-x-auto px-5 pb-1">

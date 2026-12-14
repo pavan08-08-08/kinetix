@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { CameraView, ModuleDefinition, SessionResult } from '../contracts';
+import type { CameraView, SessionResult } from '../contracts';
 import { sessionStore } from '../data';
 import { checks } from './checks';
+import { GYM, type Card } from './labels';
 import Figure from './Figure';
 import { move, type Pose } from './poses';
 
@@ -17,7 +18,10 @@ export function useSessions(moduleId: string) {
   useEffect(() => {
     let current = true;
     setSessions([]);
-    sessionStore.list(moduleId as SessionResult['moduleId']).then((s) => { if (current) setSessions(s); });
+    const group = moduleId === 'gymguard';
+    sessionStore.list(group ? undefined : (moduleId as SessionResult['moduleId'])).then((s) => {
+      if (current) setSessions(group ? s.filter((x) => GYM.includes(x.moduleId)) : s);
+    });
     return () => { current = false; };
   }, [moduleId]);
   return sessions;
@@ -135,7 +139,9 @@ export function WeekDots({ sessions, glow }: { sessions: SessionResult[]; glow: 
 }
 
 /** Details below the fold: scrolling lights up the joints each check uses. */
-export function Story({ module, stage, glow }: { module: ModuleDefinition; stage: string; glow: string }) {
+export function Story({ module, stage, glow }: { module: Card; stage: string; glow: string }) {
+  const group = module.id === 'gymguard';
+  const to = group ? '/gym' : `/monitor/${module.id}`;
   const list = checks(module.id);
   const sessions = useSessions(module.id);
   const [active, setActive] = useState(-1);
@@ -199,7 +205,7 @@ export function Story({ module, stage, glow }: { module: ModuleDefinition; stage
             </div>
           </>
         )}
-        <Link to={`/monitor/${module.id}`} className="kx-wide mt-6 block rounded-full bg-white py-4 text-center text-lg" style={{ color: stage }}>Start {module.name}</Link>
+        <Link to={to} className="kx-wide mt-6 block rounded-full bg-white py-4 text-center text-lg" style={{ color: stage }}>{group ? 'Choose exercise' : `Start ${module.name}`}</Link>
         <p className="mt-4 text-center text-xs text-white/50">Movement feedback only. Not a medical diagnosis.</p>
       </section>
     </div>

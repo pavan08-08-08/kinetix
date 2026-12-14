@@ -5,7 +5,8 @@ const TRUNK = c('Trunk inclination', 11, 12, 23, 24);
 const SQUAT = [TRUNK, c('Squat depth', 23, 24), c('Rep consistency', 23, 24, 25, 26)];
 
 const CHECKS: Record<string, Check[]> = {
-  gymguard: SQUAT, kinetix: SQUAT,
+  gymguard: [c('Squat', 23, 24, 25, 26), c('Bicep curl', 13, 14, 15, 16), c('Push-up', 11, 12, 23, 24), c('Shoulder press', 11, 12, 15, 16), c('Lunge', 25, 26, 27, 28)],
+  kinetix: SQUAT,
   babylift: [TRUNK, c('Lifting transition', 23, 24, 25, 26), c('Child held close', 15, 16, 23, 24)],
   carelift: [TRUNK, c('Stance width', 27, 28), c('Movement transition', 25, 26)],
   crutchwise: [c('Step timing', 27, 28), c('Gait symmetry', 25, 26, 27, 28), c('Trunk alignment', 11, 12, 23, 24)],
