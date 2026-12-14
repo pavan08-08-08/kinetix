@@ -75,13 +75,16 @@ function measure(id: string, phase: number) {
 }
 
 /** A dial and rep curve that move in step with the figure. */
-export function MotionDial({ id, glow }: { id: string; glow: string }) {
+export function MotionDial({ id, glow, compact }: { id: string; glow: string; compact?: boolean }) {
   const arc = useRef<SVGPathElement>(null);
   const value = useRef<SVGTextElement>(null);
   const dot = useRef<SVGCircleElement>(null);
   const name = (DIALS[id] ?? SQUAT_DIAL).name;
-  const x = (u: number) => 10 + u * 220;
-  const y = (deg: number) => 232 - (deg / 180) * 60;
+  // Compact puts the curve beside the dial, so both fit under the figure on a phone.
+  const x = (u: number) => (compact ? 136 + u * 214 : 10 + u * 220);
+  const y = (deg: number) => (compact ? 80 - (deg / 180) * 62 : 232 - (deg / 180) * 60);
+  const gauge = compact ? 'M14 62 A46 46 0 0 1 106 62' : 'M30 120 A90 90 0 0 1 210 120';
+  const thick = compact ? 9 : 14;
   const curve = Array.from({ length: 61 }, (_, i) => `${i ? 'L' : 'M'}${x(i / 60)} ${y(measure(id, (1 - Math.cos((i / 60) * Math.PI * 2)) / 2))}`).join(' ');
 
   useEffect(() => {
@@ -98,19 +101,19 @@ export function MotionDial({ id, glow }: { id: string; glow: string }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [id]);
+  }, [id, compact]);
 
   return (
-    <figure className="w-full max-w-[320px]">
-      <svg viewBox="0 0 240 240" className="w-full" role="img" aria-label={`${name} of the demo figure`}>
-        <path d="M30 120 A90 90 0 0 1 210 120" fill="none" stroke="white" strokeOpacity=".15" strokeWidth="14" strokeLinecap="round" />
-        <path ref={arc} d="M30 120 A90 90 0 0 1 210 120" pathLength="100" fill="none" stroke={glow} strokeWidth="14" strokeLinecap="round" />
-        <text ref={value} x="120" y="112" textAnchor="middle" fill="white" fontSize="44" fontWeight="900" />
-        <text x="120" y="142" textAnchor="middle" fill="white" opacity=".75" fontSize="14">{name}</text>
+    <figure className={compact ? 'w-full' : 'w-full max-w-[320px]'}>
+      <svg viewBox={compact ? '0 0 360 90' : '0 0 240 240'} className="w-full" role="img" aria-label={`${name} of the demo figure`}>
+        <path d={gauge} fill="none" stroke="white" strokeOpacity=".15" strokeWidth={thick} strokeLinecap="round" />
+        <path ref={arc} d={gauge} pathLength="100" fill="none" stroke={glow} strokeWidth={thick} strokeLinecap="round" />
+        <text ref={value} x={compact ? 60 : 120} y={compact ? 62 : 112} textAnchor="middle" fill="white" fontSize={compact ? 25 : 44} fontWeight="900" />
+        <text x={compact ? 60 : 120} y={compact ? 82 : 142} textAnchor="middle" fill="white" opacity=".75" fontSize={compact ? 12 : 14}>{name}</text>
         <path d={curve} fill="none" stroke="white" strokeOpacity=".5" strokeWidth="2" />
         <circle ref={dot} r="6" fill={glow} />
       </svg>
-      <figcaption className="text-center text-xs text-white/60">One rep of the demo figure</figcaption>
+      {!compact && <figcaption className="text-center text-xs text-white/60">One rep of the demo figure</figcaption>}
     </figure>
   );
 }
@@ -169,7 +172,6 @@ export function Story({ module, stage, glow }: { module: ModuleDefinition; stage
       <section className="grid items-center justify-items-center gap-8 py-16 lg:grid-cols-2">
         <div className="flex w-full flex-col items-center gap-8 lg:hidden">
           <CameraMap view={module.cameraView} glow={glow} />
-          <MotionDial id={module.id} glow={glow} />
         </div>
         <ol className="w-full space-y-6 lg:col-span-2 lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0">
           {[['Place your phone', module.setupTips[0] ?? 'Keep your whole body in view.'], ['Move as usual', 'Joint angles are measured on your device. Video is never saved.'], ['See what to adjust', 'Joints to adjust glow red, with a plain explanation.']].map(([title, body], i) => (

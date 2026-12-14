@@ -58,6 +58,10 @@ export default function Home() {
           <button aria-label="Next movement" onClick={() => go(index + 1)} className="absolute bottom-2 right-4 h-11 w-11 rounded-full bg-white/10 text-xl">›</button>
         </section>
 
+        <div className="shrink-0 px-5 py-1 lg:hidden">
+          <MotionDial id={module.id} glow={glow} compact />
+        </div>
+
         <section className="px-5" aria-live="polite">
           <h1 className="kx-wide text-3xl">{name}</h1>
           <p className="mt-2 line-clamp-2 min-h-10 text-sm text-white/80">{preview && <b style={{ color: glow }}>Preview. </b>}{description}</p>

@@ -139,7 +139,7 @@ export default function LiveMonitor() {
 
   const mirror = !file && facing === 'user';
   return (
-    <Screen title={module.name} module={module.id} back>
+    <Screen title={module.name} module={module.id} back docked>
       <div className="lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
       <div className="min-w-0">
       <div className={`relative overflow-hidden rounded-xl bg-black ${mirror ? '-scale-x-100' : ''}`}>
