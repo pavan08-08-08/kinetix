@@ -1,0 +1,12 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fonts/archivo-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+.kx { font-family: 'Archivo', system-ui, sans-serif; transition: background-color .7s ease; }
+.kx-wide { font-stretch: 125%; font-weight: 900; letter-spacing: -0.02em; line-height: .92; }
+.kx-rail { scrollbar-width: none; }
+.kx-rail::-webkit-scrollbar { display: none; }
+.kx button:focus-visible, .kx a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

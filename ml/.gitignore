@@ -1,0 +1,6 @@
+videos/
+clips/
+*.task
+data.csv
+parity.json
+fake_out/
