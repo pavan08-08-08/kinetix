@@ -2,7 +2,7 @@
 export interface Check { label: string; joints: number[] }
 const c = (label: string, ...joints: number[]): Check => ({ label, joints });
 const TRUNK = c('Trunk inclination', 11, 12, 23, 24);
-const SQUAT = [c('Knee alignment', 25, 26), TRUNK, c('Squat depth', 23, 24), c('Rep consistency', 23, 24, 25, 26)];
+const SQUAT = [TRUNK, c('Squat depth', 23, 24), c('Rep consistency', 23, 24, 25, 26)];
 
 const CHECKS: Record<string, Check[]> = {
   gymguard: SQUAT, kinetix: SQUAT,
