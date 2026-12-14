@@ -9,7 +9,7 @@ explains it and saves a record. **It is not a medical diagnosis tool and does no
 
 ## Modules
 
-"Built" means the code is written. None of these has been confirmed on a phone yet.
+"Built" means the code is written. All modules have been tried on a phone. CareLift and CrutchWise remain previews.
 
 | Module | Camera view | Checks | Status |
 |---|---|---|---|
