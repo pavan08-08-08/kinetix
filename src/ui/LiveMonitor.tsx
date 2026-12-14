@@ -61,16 +61,19 @@ export default function LiveMonitor() {
     setBusy(true); setError('');
     const monitor = createMonitor();
     try {
-      if (file) { video.currentTime = 0; await video.play(); }
+      // Load the tracker before playing a clip, so its first seconds are not missed.
+      if (file) { video.pause(); video.currentTime = 0; }
       await monitor.start(video, module.id, file ? 'video' : 'live', (s, frame) => {
         setState(s);
         if (canvasRef.current) drawSkeleton(canvasRef.current, frame, s.activeFindings);
       });
       monitorRef.current = monitor;
+      if (file) await video.play();
       setRunning(true);
       KeepAwake.keepAwake().catch(() => {});
     } catch (e) {
       console.error(e);
+      monitorRef.current = null;
       monitor.stop().catch(() => {});
       setError('Could not start movement tracking.');
     } finally {
