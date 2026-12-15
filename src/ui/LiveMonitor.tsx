@@ -4,7 +4,7 @@ import { KeepAwake } from '@capacitor-community/keep-awake';
 import type { LiveState, ModuleId, Monitor } from '../contracts';
 import { createMonitor } from '../engine';
 import { sessionStore } from '../data';
-import { hush, primeVoice, say } from './voice';
+import { coach, hush, primeVoice, say } from './voice';
 import { drawSkeleton } from './skeleton';
 import { findModule, moduleName } from './labels';
 import Figure from './Figure';
@@ -88,8 +88,8 @@ export default function LiveMonitor() {
     const f = s.activeFindings.find((x) => x.severity === 'high') ?? s.activeFindings.find((x) => x.severity === 'warning');
     if (!f) return;
     const now = Date.now();
-    if (now - (spoken.current.get(f.checkId) ?? 0) < 10000) return;
-    if (say(`${f.title}. ${f.fix}`)) spoken.current.set(f.checkId, now);
+    if (now - (spoken.current.get(f.checkId) ?? 0) < 7000) return;
+    if (say(coach(f.checkId, f.fix))) spoken.current.set(f.checkId, now);
   }
 
   async function start() {

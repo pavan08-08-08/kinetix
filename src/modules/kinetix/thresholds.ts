@@ -14,6 +14,7 @@ export const TRUNK_HIGH = 60;
 
 export const DEPTH_WARN = 105;        // min knee angle above this = shallow squat
 export const DEPTH_HIGH = 125;
+export const DEEP_WARN = 70;          // knee angle below this = hips well below the knees
 
 export const CONSISTENCY_MIN_REPS = 3;
 export const DEPTH_VARIATION_DEG = 20;

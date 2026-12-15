@@ -21,6 +21,13 @@ const longestRun = (s: Sample[], bad: (x: Sample) => boolean) => {
   return best;
 };
 
+const TOO_DEEP = {
+  title: 'Going very deep',
+  what: 'Your hips went well below your knees.',
+  why: 'Going that low can potentially add load on the knees, especially if your back or heels give way.',
+  fix: 'Stop when your thighs are about level with the floor.',
+};
+
 export class KinetiXAnalyzer implements Analyzer {
   private counter = new RepCounter(T.KNEE_DOWN_BELOW, T.KNEE_UP_ABOVE);
   private buffer: Sample[] = [];
@@ -32,6 +39,7 @@ export class KinetiXAnalyzer implements Analyzer {
   private lastRepEndT = -Infinity;
   private seq = 0;
   private leanFrames = 0; // frames in a row beyond the lean limit, for the live warning
+  private deepFrames = 0;
 
   update(frame: PoseFrame): LiveState {
     const base = { t: frame.t, holdSeconds: 0 };
@@ -60,6 +68,14 @@ export class KinetiXAnalyzer implements Analyzer {
     if (r.completed) this.onRep(r.completed.startT, r.completed.endT);
 
     let active = frame.t - this.lastRepEndT < 4 ? this.lastRepFindings : [];
+    this.deepFrames = sample.knee < T.DEEP_WARN ? this.deepFrames + 1 : 0;
+    if (this.deepFrames >= 2) {
+      active = [{
+        id: `kinetix-live-deep-${this.reps.length + 1}`, moduleId: 'kinetix', checkId: 'squat_too_deep',
+        rep: this.reps.length + 1, t: frame.t, severity: 'warning', joints: [T.L_KNEE, T.R_KNEE, T.L_HIP, T.R_HIP],
+        ...TOO_DEEP,
+      }, ...active.filter(x => x.checkId !== 'squat_too_deep')];
+    }
     // Flag a forward lean while it is happening. The saved record is still made per rep in onRep().
     this.leanFrames = sample.trunk > T.TRUNK_WARN ? this.leanFrames + 1 : 0;
     if (this.leanFrames >= T.MIN_BAD_FRAMES) {
@@ -118,6 +134,10 @@ export class KinetiXAnalyzer implements Analyzer {
         'A large forward lean can potentially shift more load onto the lower back.',
         'Keep your chest up, look slightly ahead, and sit your hips back and down.');
     }
+    if (metrics.kneeAngleMin < T.DEEP_WARN) {
+      mk('squat_too_deep', 'warning', [T.L_KNEE, T.R_KNEE, T.L_HIP, T.R_HIP],
+        TOO_DEEP.title, TOO_DEEP.what, TOO_DEEP.why, TOO_DEEP.fix);
+    }
     if (metrics.kneeAngleMin > T.DEPTH_WARN) {
       mk('squat_depth', metrics.kneeAngleMin > T.DEPTH_HIGH ? 'warning' : 'info', [T.L_KNEE, T.R_KNEE],
         'Shallow squat',
@@ -152,7 +172,6 @@ export class KinetiXAnalyzer implements Analyzer {
         let what = '';
         if (Math.abs(r.metrics.kneeAngleMin - medDepth) > T.DEPTH_VARIATION_DEG) what = 'Your depth on this rep was quite different from your other reps.';
         else if (medDur > 0 && Math.abs(r.metrics.durationSec - medDur) / medDur > T.DURATION_VARIATION) what = 'The speed of this rep was quite different from your other reps.';
-        else if (r.metrics.leftRightDiff > T.LEFT_RIGHT_DIFF_WARN) what = 'Your left and right knees bent by different amounts on this rep.';
         if (what) out.push({
           id: `kinetix-rep_consistency-${r.index}-${this.seq++}`, moduleId: 'kinetix', checkId: 'rep_consistency',
           rep: r.index, t: r.startT, severity: 'info', joints: [T.L_KNEE, T.R_KNEE], title: 'Uneven rep',

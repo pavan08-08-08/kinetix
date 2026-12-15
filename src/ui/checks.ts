@@ -10,7 +10,7 @@ const CHECKS: Record<string, Check[]> = {
   babylift: [TRUNK, c('Lifting transition', 23, 24, 25, 26), c('Child held close', 15, 16, 23, 24)],
   carelift: [TRUNK, c('Stance width', 27, 28), c('Movement transition', 25, 26)],
   crutchwise: [c('Step timing', 27, 28), c('Gait symmetry', 25, 26, 27, 28), c('Trunk alignment', 11, 12, 23, 24)],
-  deskstrain: [c('Forward head', 0), c('Neck inclination', 0, 11, 12), c('Rounded shoulders', 11, 12), c('Time held still', 0, 11, 12, 23, 24)],
+  deskstrain: [c('Forward head', 0), c('Neck inclination', 0, 11, 12), c('Slumped shoulders', 11, 12), c('Time held still', 0, 11, 12, 23, 24)],
   spinsafe: [TRUNK, c('Repeated bending', 23, 24), c('Lifting transition', 25, 26)],
   bicepcurl: [c('Elbow drift', 13, 14), c('Body swing', 11, 12, 23, 24), c('Full range', 15, 16)],
   pushup: [c('Hip line', 23, 24), c('Depth', 13, 14)],
