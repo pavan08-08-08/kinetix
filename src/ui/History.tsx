@@ -7,11 +7,57 @@ import { sessionStore } from '../data';
 import { modules } from '../modules';
 import { moduleName } from './labels';
 import { tone } from './theme';
+import { geminiInsight, localInsight, scopeName, summarize } from './insights';
 import Screen from './Screen';
 
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+const STEPS = ['Reading your sessions', 'Spotting patterns', 'Writing your insight'];
+const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+
+/** A short read of the numbers. A brief "working" state, then the insight; rule-based wording if there's no network. */
+function Insight({ sessions, filter }: { sessions: SessionResult[]; filter: string }) {
+  const summary = summarize(sessions, scopeName(filter));
+  const key = JSON.stringify(summary);
+  const base = localInsight(summary);
+  const [state, setState] = useState<{ key: string; text: string | null; done: boolean }>({ key: '', text: null, done: false });
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setState({ key, text: null, done: false });
+    setStep(0);
+    const ai = geminiInsight(JSON.parse(key) as ReturnType<typeof summarize>);
+    const started = Date.now();
+    // Always show the working state for a moment, and stop waiting after a few seconds. A late answer still replaces the fallback.
+    const finish = (text: string | null) => wait(Math.max(0, 1800 - (Date.now() - started))).then(() => { if (current) setState({ key, text, done: true }); });
+    void ai.then(finish);
+    void wait(6000).then(() => { if (current) setState((old) => (old.key === key && old.done ? old : { key, text: null, done: true })); });
+    const ticker = setInterval(() => setStep((n) => n + 1), 1100);
+    return () => { current = false; clearInterval(ticker); };
+  }, [key]);
+  const ready = state.key === key && state.done;
+  const text = ready ? (state.text ?? base) : '';
+  return (
+    <section aria-label="Insight" aria-busy={!ready} className="mt-3 rounded-xl bg-black/30 p-4">
+      <p className="flex items-center gap-2 text-xs text-white/65">
+        <span aria-hidden className={`inline-block h-2 w-2 rounded-full bg-amber-300 ${ready ? '' : 'motion-safe:animate-pulse'}`} />
+        {ready ? 'Insight' : `${STEPS[step % STEPS.length]}...`}
+      </p>
+      {ready ? (
+        <>
+          <p className="mt-1 text-sm leading-relaxed">{text}</p>
+          {state.text && <p className="mt-2 text-xs text-white/50">Only counts and averages were used. No video.</p>}
+        </>
+      ) : (
+        <div aria-hidden className="mt-3 space-y-2 motion-safe:animate-pulse">
+          <div className="h-3 w-full rounded bg-white/15" /><div className="h-3 w-11/12 rounded bg-white/15" /><div className="h-3 w-2/3 rounded bg-white/15" />
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function History() {
   const [filter, setFilter] = useState<ModuleId | ''>('');
@@ -39,6 +85,8 @@ export default function History() {
           ))}
         </div>
       )}
+
+      {!!sessions?.length && <Insight sessions={sessions} filter={filter} />}
 
       {filter && trend.length > 1 && (
         <div className="mt-3 rounded-xl bg-white p-3">
