@@ -16,6 +16,7 @@ export default function Home() {
   const swipe = useRef<number | null>(null);
   const module = all[index];
   const sessions = useSessions(module.id);
+  const week = useSessions('all');
   const [stage, glow] = tone(module.id);
   const name = module.name;
   const preview = module.description.includes('(Preview)');
@@ -85,7 +86,7 @@ export default function Home() {
       </div>
       <aside className="hidden flex-col items-center justify-center gap-10 lg:flex">
         <MotionDial id={module.id} glow={glow} />
-        <WeekDots sessions={sessions} glow={glow} />
+        <WeekDots sessions={week} glow={glow} />
       </aside>
       </div>
       <Story module={module} stage={stage} glow={glow} />

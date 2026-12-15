@@ -19,7 +19,8 @@ export function useSessions(moduleId: string) {
     let current = true;
     setSessions([]);
     const group = moduleId === 'gymguard';
-    sessionStore.list(group ? undefined : (moduleId as SessionResult['moduleId'])).then((s) => {
+    const every = moduleId === 'all';
+    sessionStore.list(group || every ? undefined : (moduleId as SessionResult['moduleId'])).then((s) => {
       if (current) setSessions(group ? s.filter((x) => GYM.includes(x.moduleId)) : s);
     });
     return () => { current = false; };
