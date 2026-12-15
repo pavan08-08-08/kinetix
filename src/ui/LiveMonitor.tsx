@@ -3,15 +3,14 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import type { LiveState, ModuleId, Monitor } from '../contracts';
 import { createMonitor } from '../engine';
-import { sessionStore, speak } from '../data';
+import { sessionStore } from '../data';
+import { hush, primeVoice, say } from './voice';
 import { drawSkeleton } from './skeleton';
 import { findModule, moduleName } from './labels';
 import Figure from './Figure';
 import { tone } from './theme';
 import Screen from './Screen';
 
-// Voice needs the backend, so the switch only shows when one is configured.
-const VOICE_AVAILABLE = Boolean(import.meta.env.VITE_API_URL);
 const COUNTDOWN = 5;
 
 const VIEW = { front45: 'Front, turned 45°', front: 'Facing you', side: 'From the side' };
@@ -30,10 +29,10 @@ export default function LiveMonitor() {
   const [state, setState] = useState<LiveState | null>(null);
   const [error, setError] = useState('');
   const [countdown, setCountdown] = useState(0);
-  const [voice, setVoice] = useState(false);
+  const [voice, setVoice] = useState(true);
   const voiceRef = useRef(voice);
   voiceRef.current = voice;
-  const spoken = useRef<{ check: string; at: number }>({ check: '', at: 0 });
+  const spoken = useRef(new Map<string, number>()); // check -> when it was last spoken
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Camera preview, or the chosen video file.
@@ -62,6 +61,7 @@ export default function LiveMonitor() {
   // Leaving the screen while running.
   useEffect(() => () => {
     clearTimeout(timerRef.current);
+    hush();
     monitorRef.current?.stop().catch(() => {});
     monitorRef.current = null;
     KeepAwake.allowSleep().catch(() => {});
@@ -81,18 +81,20 @@ export default function LiveMonitor() {
     setCountdown(0);
   }
 
+  // Only serious ('high') errors are spoken. say() refuses while a voice is talking.
   function announce(s: LiveState) {
-    const f = s.activeFindings[0];
-    if (!voiceRef.current || !f) return;
+    if (!voiceRef.current) return;
+    const f = s.activeFindings.find((x) => x.severity === 'high');
+    if (!f) return;
     const now = Date.now();
-    if (now - spoken.current.at < 4000 || (f.checkId === spoken.current.check && now - spoken.current.at < 10000)) return;
-    spoken.current = { check: f.checkId, at: now };
-    speak(`${f.title}. ${f.fix}`).catch(() => {});
+    if (now - (spoken.current.get(f.checkId) ?? 0) < 10000) return;
+    if (say(`${f.title}. ${f.fix}`)) spoken.current.set(f.checkId, now);
   }
 
   async function start() {
     const video = videoRef.current!;
     setBusy(true); setError('');
+    spoken.current.clear();
     const monitor = createMonitor();
     try {
       // Load the tracker before playing a clip, so its first seconds are not missed.
@@ -120,6 +122,7 @@ export default function LiveMonitor() {
     const monitor = monitorRef.current;
     if (!monitor) return;
     monitorRef.current = null;
+    hush();
     setBusy(true);
     try {
       const result = await monitor.stop();
@@ -186,13 +189,11 @@ export default function LiveMonitor() {
           {countdown > 0 ? (
             <button onClick={cancelCountdown} className="mt-3 w-full rounded-xl bg-black/40 py-4 text-lg font-semibold">Cancel</button>
           ) : (
-            <button onClick={() => (file ? void start() : begin(COUNTDOWN))} disabled={busy} className="mt-3 w-full rounded-xl bg-white text-slate-900 py-4 text-lg font-semibold disabled:opacity-50">{busy ? 'Loading…' : 'Start'}</button>
+            <button onClick={() => { primeVoice(); if (file) void start(); else begin(COUNTDOWN); }} disabled={busy} className="mt-3 w-full rounded-xl bg-white text-slate-900 py-4 text-lg font-semibold disabled:opacity-50">{busy ? 'Loading…' : 'Start'}</button>
           )}
-          {VOICE_AVAILABLE && (
-            <label className="mt-3 flex items-center justify-between rounded-xl bg-black/25 p-3 text-sm">
-              Voice cues<input type="checkbox" checked={voice} onChange={(e) => setVoice(e.target.checked)} className="h-5 w-5" />
-            </label>
-          )}
+          <label className="mt-3 flex items-center justify-between rounded-xl bg-black/25 p-3 text-sm">
+            Voice alerts for serious errors<input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); if (!e.target.checked) hush(); }} className="h-5 w-5" />
+          </label>
           <div className={`mt-3 grid grid-cols-2 gap-3 text-center text-sm ${countdown > 0 || busy ? 'pointer-events-none opacity-40' : ''}`}>
             <button onClick={() => { setFile(null); setFacing(file ? facing : facing === 'user' ? 'environment' : 'user'); }} className="rounded-xl bg-black/25 py-3">{file ? 'Back to camera' : 'Switch camera'}</button>
             <label className="rounded-xl bg-black/25 py-3">Use a video file<input type="file" accept="video/*" className="hidden" onChange={pickFile} /></label>
