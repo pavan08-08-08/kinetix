@@ -89,7 +89,7 @@ export default function LiveMonitor() {
     if (!f) return;
     const now = Date.now();
     if (now - (spoken.current.get(f.checkId) ?? 0) < 7000) return;
-    if (say(coach(f.checkId, f.fix))) spoken.current.set(f.checkId, now);
+    if (say(coach(f.checkId, f.fix), f.checkId)) spoken.current.set(f.checkId, now);
   }
 
   async function start() {
