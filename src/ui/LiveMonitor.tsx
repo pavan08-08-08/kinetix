@@ -34,6 +34,7 @@ export default function LiveMonitor() {
   voiceRef.current = voice;
   const spoken = useRef(new Map<string, number>()); // check -> when it was last spoken
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const clipEnded = useRef(false); // lets an alert from the last rep finish
 
   // Camera preview, or the chosen video file.
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function LiveMonitor() {
   // Leaving the screen while running.
   useEffect(() => () => {
     clearTimeout(timerRef.current);
-    hush();
+    if (!clipEnded.current) hush();
     monitorRef.current?.stop().catch(() => {});
     monitorRef.current = null;
     KeepAwake.allowSleep().catch(() => {});
@@ -81,10 +82,10 @@ export default function LiveMonitor() {
     setCountdown(0);
   }
 
-  // Only serious ('high') errors are spoken. say() refuses while a voice is talking.
+  // Warnings and serious errors are spoken; minor ('info') notes are not. say() refuses while a voice is talking.
   function announce(s: LiveState) {
     if (!voiceRef.current) return;
-    const f = s.activeFindings.find((x) => x.severity === 'high');
+    const f = s.activeFindings.find((x) => x.severity === 'high') ?? s.activeFindings.find((x) => x.severity === 'warning');
     if (!f) return;
     const now = Date.now();
     if (now - (spoken.current.get(f.checkId) ?? 0) < 10000) return;
@@ -95,6 +96,7 @@ export default function LiveMonitor() {
     const video = videoRef.current!;
     setBusy(true); setError('');
     spoken.current.clear();
+    clipEnded.current = false;
     const monitor = createMonitor();
     try {
       // Load the tracker before playing a clip, so its first seconds are not missed.
@@ -122,7 +124,7 @@ export default function LiveMonitor() {
     const monitor = monitorRef.current;
     if (!monitor) return;
     monitorRef.current = null;
-    hush();
+    if (!clipEnded.current) hush();
     setBusy(true);
     try {
       const result = await monitor.stop();
@@ -147,7 +149,7 @@ export default function LiveMonitor() {
       <div className="min-w-0">
       <div className={`relative overflow-hidden rounded-xl bg-black ${mirror ? '-scale-x-100' : ''}`}>
         <video ref={videoRef} playsInline muted className="block max-h-[60dvh] min-h-48 lg:max-h-[68dvh] lg:min-h-[26rem] w-full object-contain"
-               onEnded={() => { void stop(); }} />
+               onEnded={() => { clipEnded.current = true; void stop(); }} />
         <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
         {countdown > 0 && (
           <p className={`absolute inset-0 flex items-center justify-center bg-black/40 text-8xl font-bold ${mirror ? '-scale-x-100' : ''}`}>{countdown}</p>
@@ -192,7 +194,7 @@ export default function LiveMonitor() {
             <button onClick={() => { primeVoice(); if (file) void start(); else begin(COUNTDOWN); }} disabled={busy} className="mt-3 w-full rounded-xl bg-white text-slate-900 py-4 text-lg font-semibold disabled:opacity-50">{busy ? 'Loading…' : 'Start'}</button>
           )}
           <label className="mt-3 flex items-center justify-between rounded-xl bg-black/25 p-3 text-sm">
-            Voice alerts for serious errors<input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); if (!e.target.checked) hush(); }} className="h-5 w-5" />
+            Voice alerts for errors<input type="checkbox" checked={voice} onChange={(e) => { setVoice(e.target.checked); if (!e.target.checked) hush(); }} className="h-5 w-5" />
           </label>
           <div className={`mt-3 grid grid-cols-2 gap-3 text-center text-sm ${countdown > 0 || busy ? 'pointer-events-none opacity-40' : ''}`}>
             <button onClick={() => { setFile(null); setFacing(file ? facing : facing === 'user' ? 'environment' : 'user'); }} className="rounded-xl bg-black/25 py-3">{file ? 'Back to camera' : 'Switch camera'}</button>

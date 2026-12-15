@@ -31,6 +31,7 @@ export class KinetiXAnalyzer implements Analyzer {
   private lastRepFindings: Finding[] = [];
   private lastRepEndT = -Infinity;
   private seq = 0;
+  private leanFrames = 0; // frames in a row beyond the lean limit, for the live warning
 
   update(frame: PoseFrame): LiveState {
     const base = { t: frame.t, holdSeconds: 0 };
@@ -58,7 +59,20 @@ export class KinetiXAnalyzer implements Analyzer {
     const r = this.counter.update(sample.knee, frame.t);
     if (r.completed) this.onRep(r.completed.startT, r.completed.endT);
 
-    const active = frame.t - this.lastRepEndT < 4 ? this.lastRepFindings : [];
+    let active = frame.t - this.lastRepEndT < 4 ? this.lastRepFindings : [];
+    // Flag a forward lean while it is happening. The saved record is still made per rep in onRep().
+    this.leanFrames = sample.trunk > T.TRUNK_WARN ? this.leanFrames + 1 : 0;
+    if (this.leanFrames >= T.MIN_BAD_FRAMES) {
+      active = [{
+        id: `kinetix-live-trunk-${this.reps.length + 1}`, moduleId: 'kinetix', checkId: 'trunk_inclination',
+        rep: this.reps.length + 1, t: frame.t, severity: sample.trunk > T.TRUNK_HIGH ? 'high' : 'warning',
+        joints: [T.L_SHOULDER, T.R_SHOULDER, T.L_HIP, T.R_HIP],
+        title: 'Leaning too far forward',
+        what: 'Your upper body is tilted far forward.',
+        why: 'A large forward lean can potentially shift more load onto the lower back.',
+        fix: 'Keep your chest up, look slightly ahead, and sit your hips back and down.',
+      }, ...active.filter(x => x.checkId !== 'trunk_inclination')];
+    }
     return {
       ...base, ready: true,
       message: this.reps.length === 0 ? 'Ready. Start squatting' : `Rep ${this.reps.length} done`,

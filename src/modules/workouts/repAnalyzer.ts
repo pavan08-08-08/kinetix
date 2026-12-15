@@ -80,6 +80,7 @@ export class RepExerciseAnalyzer implements Analyzer {
   private lastRepEndT = -Infinity;
   private side: Side = LEFT;
   private seq = 0;
+  private badFrames: Record<string, number> = {}; // per posture check, for live warnings
 
   constructor(private c: ExerciseConfig) {
     this.counter = new RepCounter(c.downBelow, c.upAbove);
@@ -108,11 +109,28 @@ export class RepExerciseAnalyzer implements Analyzer {
     const r = this.counter.update(sample.v.primary, frame.t);
     if (r.completed) this.onRep(r.completed.startT, r.completed.endT);
 
+    // Posture checks are flagged while they happen. Range checks still wait for the rep to end.
+    const live: Finding[] = [];
+    for (const ch of this.c.checks) {
+      if (ch.kind !== 'frame') continue;
+      const v = sample.v[ch.signal];
+      const past = (lim: number) => (ch.direction === 'above' ? v > lim : v < lim);
+      this.badFrames[ch.checkId] = past(ch.warn) ? (this.badFrames[ch.checkId] ?? 0) + 1 : 0;
+      if (this.badFrames[ch.checkId] >= MIN_BAD_FRAMES) {
+        live.push({
+          id: `${this.c.moduleId}-live-${ch.checkId}-${this.reps.length + 1}`, moduleId: this.c.moduleId,
+          checkId: ch.checkId, rep: this.reps.length + 1, t: frame.t, severity: past(ch.high) ? 'high' : 'warning',
+          joints: ch.joints(this.side), title: ch.title, what: ch.what, why: ch.why, fix: ch.fix,
+        });
+      }
+    }
+    const recent = frame.t - this.lastRepEndT < SHOW_FINDINGS_SEC ? this.lastRepFindings : [];
+
     return {
       ...base, ready: true, repCount: this.reps.length,
       message: this.reps.length === 0 ? 'Ready. Start your reps' : `Rep ${this.reps.length} done`,
       metrics: this.c.live(sample),
-      activeFindings: frame.t - this.lastRepEndT < SHOW_FINDINGS_SEC ? this.lastRepFindings : [],
+      activeFindings: [...live, ...recent.filter(x => !live.some(y => y.checkId === x.checkId))],
     };
   }
 
