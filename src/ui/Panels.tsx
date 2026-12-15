@@ -5,6 +5,7 @@ import { sessionStore } from '../data';
 import { checks } from './checks';
 import { GYM, type Card } from './labels';
 import Figure from './Figure';
+import Tutorial from './Tutorial';
 import { move, type Pose } from './poses';
 
 const VIEW: Record<CameraView, { turn: number; text: string }> = {
@@ -161,6 +162,8 @@ export function Story({ module, stage, glow }: { module: Card; stage: string; gl
   const recent = sessions.slice(0, 10).reverse();
   const most = Math.max(1, ...recent.map((s) => s.findings.length));
   return (
+    <div>
+      <Tutorial module={module} stage={stage} glow={glow} />
     <div className="mx-auto max-w-5xl px-5">
       <section id="details" className="pt-10 lg:grid lg:grid-cols-2 lg:gap-10">
         <div className="sticky top-0 z-10 h-[52dvh] self-start pt-4 lg:h-dvh" style={{ backgroundColor: stage }}>
@@ -209,6 +212,7 @@ export function Story({ module, stage, glow }: { module: Card; stage: string; gl
         <Link to={to} className="kx-wide mt-6 block rounded-full bg-white py-4 text-center text-lg" style={{ color: stage }}>{group ? 'Choose exercise' : `Start ${module.name}`}</Link>
         <p className="mt-4 text-center text-xs text-white/50">Movement feedback only. Not a medical diagnosis.</p>
       </section>
+    </div>
     </div>
   );
 }
