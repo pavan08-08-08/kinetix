@@ -1,8 +1,8 @@
 // src/modules/crutchwise/index.ts
 // CrutchWise: walking with crutches, FRONT view (walking towards the camera).
 // Checks: step_timing, gait_symmetry, trunk_alignment.
-// PREVIEW: steps are estimated from which ankle appears lower (closer) in the image.
-// This is an approximation and needs several steps; it can miss steps with short strides or crutch occlusion.
+// Steps are estimated from which ankle appears lower (closer) in the image. Tested on a real person.
+// Approximate: needs several steps; it can miss steps with very short strides or crutch occlusion.
 
 import type { Analyzer, AnalysisResult, LiveState, ModuleDefinition, RepSummary, Severity } from '../../contracts';
 import {
@@ -184,7 +184,7 @@ function createAnalyzer(): Analyzer {
 const crutchwise: ModuleDefinition = {
   id: 'crutchwise',
   name: 'CrutchWise',
-  description: 'Walking with crutches (Preview)',
+  description: 'Walking with crutches',
   cameraView: 'front',
   setupTips: [
     'Place the phone at hip height, 4 to 5 m in front of you.',

@@ -36,6 +36,7 @@ const babylift: ModuleDefinition = {
     'Place the phone to your side, about 2 to 3 m away, at hip height.',
     'Keep your whole body in view, from head to feet.',
     'Keep your hands visible if you can, so the distance of the child from your body can be checked.',
+    'For a young baby, always support the head and neck with one hand. The app checks your posture only, not how the baby is held.',
   ],
   // Side view: the analyzer checks the near side itself.
   requiredLandmarks: [],
@@ -61,7 +62,7 @@ const babylift: ModuleDefinition = {
         title: 'Child held away from body',
         what: 'Your hands were far in front of your hips while bent.',
         why: 'Holding weight away from the body potentially multiplies the load on your back.',
-        fix: 'Step closer and bring the child in to your chest before you stand up.',
+        fix: 'Step closer and bring the child in to your chest before you stand up, supporting the head and neck of a young baby.',
       },
     },
   }),

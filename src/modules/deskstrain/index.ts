@@ -6,7 +6,7 @@
 import type { Analyzer, AnalysisResult, LiveState, ModuleDefinition, Severity } from '../../contracts';
 import { inclination } from '../../engine/geometry';
 import {
-  FaultTracker, RunningStat, StillnessTimer, facingSign, level, notReady, pickSide, px, round1,
+  FACING_CAMERA_MESSAGE, FaultTracker, RunningStat, StillnessTimer, facingSign, isSideOn, level, notReady, pickSide, px, round1,
   type CheckSpec,
 } from '../../engine/moduleKit';
 
@@ -76,6 +76,11 @@ function createAnalyzer(): Analyzer {
         tracker.pause();
         still.reset();
         return notReady(t, "Can't see your ear, shoulder and hip. Sit side-on to the camera with your head and hips in view.");
+      }
+      if (!isSideOn(frame)) {
+        tracker.pause();
+        still.reset();
+        return notReady(t, FACING_CAMERA_MESSAGE);
       }
 
       const facing = facingSign(frame, side);
