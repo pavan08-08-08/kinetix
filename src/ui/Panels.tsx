@@ -164,7 +164,7 @@ export function Story({ module, stage, glow }: { module: Card; stage: string; gl
       <section id="details" className="pt-10 lg:grid lg:grid-cols-2 lg:gap-10">
         <div className="sticky top-0 z-10 h-[52dvh] self-start pt-4 lg:h-dvh" style={{ backgroundColor: stage }}>
           <h2 className="kx-wide text-2xl lg:text-4xl">What it watches</h2>
-          <Figure id={module.id} glow={glow} flagged={list[active]?.joints} className="h-[calc(100%-3rem)] w-full" />
+          <Figure id={group ? GYM[Math.max(active, 0)] : module.id} glow={glow} flagged={list[active]?.joints} className="h-[calc(100%-3rem)] w-full" />
         </div>
         <ul className="pb-[20dvh] lg:py-[30dvh]">
           {list.map((c, i) => (
