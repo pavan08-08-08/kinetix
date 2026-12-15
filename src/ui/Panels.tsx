@@ -122,12 +122,12 @@ export function MotionDial({ id, glow, compact }: { id: string; glow: string; co
   );
 }
 
-/** The last seven days, lit when you trained. */
+/** This week, Sunday to Saturday, lit on the days you trained. */
 export function WeekDots({ sessions, glow }: { sessions: SessionResult[]; glow: string }) {
-  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - d.getDay() + i); return d; });
   const done = new Set(sessions.map((s) => new Date(s.startedAt).toDateString()));
   return (
-    <div className="flex w-full max-w-[320px] justify-between" aria-label="Sessions in the last seven days">
+    <div className="flex w-full max-w-[320px] justify-between" aria-label="Sessions this week">
       {days.map((d) => (
         <div key={d.toDateString()} className="flex flex-col items-center gap-2 text-xs text-white/65">
           <span className="h-8 w-8 rounded-full border-2 border-white/30" style={done.has(d.toDateString()) ? { backgroundColor: glow, borderColor: glow } : undefined} />
