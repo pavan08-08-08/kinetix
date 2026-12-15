@@ -36,6 +36,8 @@ export interface LiftThresholds {
   repeatWindowSec?: number;
   repeatWarn?: number;
   repeatHigh?: number;
+  /** Optional: knee angle below this (knees clearly bent) with an upright-ish back shows a positive message. */
+  kneesBentAt?: number;
 }
 
 export type SpecText = Pick<CheckSpec, 'title' | 'what' | 'why' | 'fix'>;
@@ -53,9 +55,18 @@ export interface LiftConfig {
     repeated?: SpecText;  // checkId repeated_bending
   };
   setupMessage: string;
+  /** Joints that must be visible on the camera side. Default: shoulder, hip, knee, ankle. */
+  sideKeys?: (keyof SideIndices)[];
+  /** Shown when knees are bent and the back is fairly upright (needs th.kneesBentAt). */
+  goodPostureMessage?: string;
 }
 
 interface Sample { t: number; v: number }
+
+/** Keep the positive message for this long after the last good frame, so pose noise does not make it flicker. */
+const GOOD_HOLD_SEC = 1;
+/** After a lift with a warning, wait this long before showing a positive message. */
+const AFTER_FLAG_QUIET_SEC = 2;
 
 export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
   const th = cfg.th;
@@ -79,6 +90,9 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
   let facing = 1;
   let lastLiftFlagged = false;
   let flaggedThisLift = false;
+  /** Last time knees were clearly bent with an upright-ish back (keeps the positive message steady). */
+  let lastGoodT = -Infinity;
+  let lastLiftEndT = -Infinity;
 
   const trunkStat = new RunningStat();
   const speedStat = new RunningStat();
@@ -99,7 +113,7 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
   return {
     update(frame: PoseFrame): LiveState {
       const t = frame.t;
-      const side = pickSide(frame, ['shoulder', 'hip', 'knee', 'ankle']);
+      const side = pickSide(frame, cfg.sideKeys ?? ['shoulder', 'hip', 'knee', 'ankle']);
       if (!side) {
         tracker.pause();
         history.length = 0;
@@ -198,6 +212,7 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
         count = r.count;
         inLift = false;
         lastLiftFlagged = flaggedThisLift;
+        lastLiftEndT = t;
         const metrics: Record<string, number> = {
           trunkInclinationMax: round1(liftTrunkMax),
           kneeAngleMin: Number.isFinite(liftKneeMin) ? round1(liftKneeMin) : 0,
@@ -222,9 +237,12 @@ export function createLiftAnalyzer(cfg: LiftConfig): Analyzer {
       if (Number.isFinite(stance)) metrics.stanceWidth = Math.round(stance * 100) / 100;
       if (cfg.texts.repeated) metrics.bendsInWindow = bends;
 
+      if (th.kneesBentAt !== undefined && Number.isFinite(knee) && knee < th.kneesBentAt && trunk < th.bentAt) lastGoodT = t;
       let message: string;
       if (active.length) message = active[0].fix;
       else if (inLift) message = `Lift ${count + 1} in progress.`;
+      else if (cfg.goodPostureMessage && t - lastGoodT <= GOOD_HOLD_SEC
+        && !(lastLiftFlagged && t - lastLiftEndT < AFTER_FLAG_QUIET_SEC)) message = cfg.goodPostureMessage;
       else if (count) message = lastLiftFlagged
         ? `Lifts: ${count}. Check the tips for the last lift.`
         : `Lifts: ${count}. Last lift looked OK.`;
